@@ -1,0 +1,132 @@
+@page
+@model Galeria.App.Pages.Pisos.IndexModel
+@{
+    ViewData["Title"] = "Gestión de Pisos";
+}
+
+<div class="row mb-3">
+    <div class="col">
+        <h2>
+            <i class="bi bi-layers"></i> Gestión de Pisos
+        </h2>
+        <p class="text-muted">Administración de pisos del edificio (migrado desde Visual FoxPro)</p>
+    </div>
+    <div class="col-auto">
+        <a href="/Pisos/Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo Piso
+        </a>
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del Piso</th>
+                        <th>Número</th>
+                        <th>Fecha Creación</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Pisos != null && Model.Pisos.Any())
+                    {
+                        @foreach (var piso in Model.Pisos)
+                        {
+                            <tr>
+                                <td>@piso.Id</td>
+                                <td>
+                                    <strong>@piso.Nombre</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@piso.Numero</span>
+                                </td>
+                                <td>@piso.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (piso.Estado)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/Pisos/Details?id=@piso.Id" class="btn btn-info" title="Ver Detalles">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="/Pisos/Edit?id=@piso.Id" class="btn btn-warning" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal@(piso.Id)" title="Eliminar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Modal de confirmación -->
+                                    <div class="modal fade" id="deleteModal@(piso.Id)" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    ¿Está seguro que desea eliminar el piso <strong>@piso.Nombre</strong>?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <form method="post" asp-page-handler="Delete" asp-route-id="@piso.Id" class="d-inline">
+                                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                <p class="text-muted mt-2">No hay pisos registrados</p>
+                                <a href="/Pisos/Create" class="btn btn-primary">Crear el primer piso</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <small class="text-muted">
+        Total de pisos: @(Model.Pisos?.Count() ?? 0)
+    </small>
+</div>

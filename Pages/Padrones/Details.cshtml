@@ -1,0 +1,261 @@
+@page
+@model Galeria.App.Pages.Padrones.DetailsModel
+@{
+    ViewData["Title"] = "Detalles del Padrón";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-info-circle-fill me-2"></i>@ViewData["Title"]</h2>
+                <div>
+                    <a asp-page="Edit" asp-route-id="@Model.Padron.PadronId" class="btn btn-primary me-2">
+                        <i class="bi bi-pencil me-1"></i>Editar
+                    </a>
+                    <a asp-page="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Volver
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-badge me-2"></i>@Model.Padron.Nombre
+                        @if (Model.Padron.Estado)
+                        {
+                            <span class="badge bg-success ms-2">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary ms-2">Inactivo</span>
+                        }
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Columna 1: Información Básica -->
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="bi bi-info-square me-1"></i>Información Básica
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Puesto</label>
+                                <div class="fw-bold fs-5">@Model.Padron.Puesto</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Piso</label>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(Model.Padron.PisoNombre))
+                                    {
+                                        <span class="badge bg-info fs-6">@Model.Padron.PisoNombre</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No asignado</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">DNI</label>
+                                <div>@(Model.Padron.DNI ?? "-")</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">RUC</label>
+                                <div>@(Model.Padron.RUC ?? "-")</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Dirección</label>
+                                <div>@(Model.Padron.Direccion ?? "-")</div>
+                            </div>
+                        </div>
+
+                        <!-- Columna 2: Información de Contacto -->
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="bi bi-telephone me-1"></i>Información de Contacto
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Teléfono</label>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(Model.Padron.Telefono))
+                                    {
+                                        <i class="bi bi-telephone-fill me-1 text-primary"></i>@Model.Padron.Telefono
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Celular</label>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(Model.Padron.Celular))
+                                    {
+                                        <i class="bi bi-phone-fill me-1 text-success"></i>@Model.Padron.Celular
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Email</label>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(Model.Padron.Email))
+                                    {
+                                        <i class="bi bi-envelope-fill me-1 text-info"></i>
+                                        <a href="mailto:@Model.Padron.Email">@Model.Padron.Email</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Información del Arrendamiento -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="bi bi-cash-stack me-1"></i>Información del Arrendamiento
+                            </h5>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Monto Alquiler</label>
+                                <div class="fs-5 fw-bold text-success">S/ @Model.Padron.MontoAlquiler.ToString("N2")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Metraje</label>
+                                <div>
+                                    @if (Model.Padron.Metraje.HasValue)
+                                    {
+                                        <span>@Model.Padron.Metraje.Value.ToString("N2") m²</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Fecha Inicio</label>
+                                <div>
+                                    @if (Model.Padron.FechaInicio.HasValue)
+                                    {
+                                        @Model.Padron.FechaInicio.Value.ToString("dd/MM/yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Fecha Fin</label>
+                                <div>
+                                    @if (Model.Padron.FechaFin.HasValue)
+                                    {
+                                        @Model.Padron.FechaFin.Value.ToString("dd/MM/yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Número de Carnet</label>
+                                <div>@(Model.Padron.NumeroCarnet ?? "-")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Situación</label>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(Model.Padron.Situacion))
+                                    {
+                                        <span class="badge bg-warning text-dark">@Model.Padron.Situacion</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Padron.Observaciones))
+                    {
+                        <hr class="my-4" />
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-chat-left-text me-1"></i>Observaciones
+                                </h5>
+                                <div class="alert alert-info">
+                                    @Model.Padron.Observaciones
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+
+                    <!-- Información del Sistema -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-muted small mb-2">Información del Sistema</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar-plus me-1"></i>
+                                Creado: @Model.Padron.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                        </div>
+                        @if (Model.Padron.FechaModificacion.HasValue)
+                        {
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    Última modificación: @Model.Padron.FechaModificacion.Value.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

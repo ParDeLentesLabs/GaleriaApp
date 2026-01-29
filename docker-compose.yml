@@ -1,0 +1,20 @@
+services:
+  galeria-pisos-api:
+    image: galeria-pisos-api
+    container_name: galeria-pisos-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5100:8080"
+      - "5101:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=host.docker.internal;Database=GaleriaCore;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
+    networks:
+      - galeria-network
+
+networks:
+  galeria-network:
+    driver: bridge

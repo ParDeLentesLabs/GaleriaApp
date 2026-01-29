@@ -1,0 +1,286 @@
+@page
+@model Galeria.App.Pages.Padrones.IndexModel
+@{
+    ViewData["Title"] = "Padrón de Tiendas - Situación Actual";
+}
+
+<style>
+    .padron-table {
+        font-size: 0.85rem;
+    }
+    .padron-table th {
+        background: linear-gradient(to bottom, #e8f4f8 0%, #d4e8f0 100%);
+        border: 1px solid #999;
+        padding: 4px 6px;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .padron-table td {
+        border: 1px solid #ddd;
+        padding: 3px 6px;
+    }
+    .totales-row {
+        background-color: #fff3cd;
+        font-weight: bold;
+    }
+    .grupo-totales {
+        background-color: #f0f8ff;
+        border-top: 2px solid #333;
+        border-bottom: 2px solid #333;
+    }
+    .grupo-saldos {
+        background-color: #ffe6e6;
+    }
+    .grupo-ratios {
+        background-color: #e6ffe6;
+    }
+    .text-right {
+        text-align: right;
+    }
+    .filtros-container {
+        background: #f8f9fa;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+        margin-bottom: 10px;
+    }
+    .botones-accion {
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="container-fluid py-3">
+    <h5 class="mb-3">Situación Actual</h5>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Botones de acción -->
+    <div class="botones-accion d-flex gap-2">
+        <a href="/Padrones/Index?VerTodos=@(!Model.VerTodos)" 
+           class="btn btn-sm @(Model.VerTodos ? "btn-warning" : "btn-primary")">
+            @(Model.VerTodos ? "Solo con Saldo" : "VER TODOS")
+        </a>
+        <button class="btn btn-sm btn-info" onclick="alert('Ver Padrón')">Ver Padron</button>
+        <button class="btn btn-sm btn-secondary" onclick="window.print()">Imprimir</button>
+        <button class="btn btn-sm btn-danger">Salir</button>
+        <button class="btn btn-sm btn-warning">MEMO</button>
+        <button class="btn btn-sm btn-success">SALDOS</button>
+        <button class="btn btn-sm btn-dark">RATIOS</button>
+        <button class="btn btn-sm btn-info">SALDOS R3</button>
+        <button class="btn btn-sm btn-primary" onclick="location.reload()">Actualizar</button>
+        <button class="btn btn-sm btn-success" onclick="exportarExcel()">EXCEL</button>
+    </div>
+
+    <!-- Información de registros -->
+    <div class="alert alert-info mb-3">
+        <strong>📊 Registros mostrados:</strong> @Model.Reporte.Count | 
+        <strong>Modo:</strong> @(Model.VerTodos ? "VER TODOS" : "Solo con Saldo Pendiente")
+    </div>
+
+    <!-- Tabla del reporte -->
+    <div class="table-responsive">
+        <table id="padronTable" class="table table-bordered table-sm padron-table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th rowspan="2">Tienda</th>
+                    <th rowspan="2">Reg</th>
+                    <th rowspan="2">Inquilino</th>
+                    <th rowspan="2">Metraje</th>
+                    <th rowspan="2">Situacion</th>
+                    <th rowspan="2">Fe. inicio</th>
+                    <th rowspan="2">Fe. Final</th>
+                    <th rowspan="2">Meses</th>
+                    <th rowspan="2">Pago Mes</th>
+                    <th colspan="2" class="grupo-totales">T O T A L E S</th>
+                    <th rowspan="2">A Cuenta</th>
+                    <th colspan="2" class="grupo-saldos">S A L D O S</th>
+                    <th colspan="3" class="grupo-ratios">R A T I O S</th>
+                    <th colspan="2" class="grupo-saldos">SALDOS R3</th>
+                </tr>
+                <tr>
+                    <th class="grupo-totales">Soles</th>
+                    <th class="grupo-totales">Dolares</th>
+                    <th class="grupo-saldos">Soles</th>
+                    <th class="grupo-saldos">Dolares</th>
+                    <th class="grupo-ratios">R1</th>
+                    <th class="grupo-ratios">R2</th>
+                    <th class="grupo-ratios">R3</th>
+                    <th class="grupo-saldos">Soles</th>
+                    <th class="grupo-saldos">Dolares</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Reporte.Any())
+                {
+                    @foreach (var item in Model.Reporte)
+                    {
+                        <tr>
+                            <td><strong>@item.Puesto</strong></td>
+                            <td class="text-right">@(item.Reg?.ToString() ?? "")</td>
+                            <td>@item.Nombre</td>
+                            <td class="text-right">@(item.Metraje?.ToString("N2") ?? "")</td>
+                            <td>@item.Situacion</td>
+                            <td>@(item.FechaInicio?.ToString("dd/MM/yyyy") ?? "")</td>
+                            <td>@(item.FechaFin?.ToString("dd/MM/yyyy") ?? "")</td>
+                            <td class="text-right">@(item.NumeroMeses?.ToString("N0") ?? "")</td>
+                            <td class="text-right">@(item.PagoMensual?.ToString("N2") ?? "")</td>
+                            <td class="text-right">@item.TotalSoles.ToString("N2")</td>
+                            <td class="text-right">@item.TotalDolares.ToString("N2")</td>
+                            <td class="text-right">@item.ACuenta.ToString("N2")</td>
+                            <td class="text-right">@item.SaldoSoles.ToString("N2")</td>
+                            <td class="text-right">@item.SaldoDolares.ToString("N2")</td>
+                            <td class="text-right">@item.R1.ToString("N2")</td>
+                            <td class="text-right">@item.R2.ToString("N2")</td>
+                            <td class="text-right">@item.R3.ToString("N2")</td>
+                            <td class="text-right">@item.SaldoR3Soles.ToString("N2")</td>
+                            <td class="text-right">@item.SaldoR3Dolares.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="19" class="text-center">No hay datos disponibles</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="totales-row">
+                    <td colspan="9" class="text-right"><strong>TOTALES (Página actual):</strong></td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">0.00</td>
+                </tr>
+                <tr class="totales-row" style="background-color: #d4edda;">
+                    <td colspan="9" class="text-right"><strong>TOTALES GENERALES (Filtrados):</strong></td>
+                    <td class="text-right">@Model.Totales.TotalSoles.ToString("N2")</td>
+                    <td class="text-right">@Model.Totales.TotalDolares.ToString("N2")</td>
+                    <td class="text-right">@Model.Totales.TotalACuenta.ToString("N2")</td>
+                    <td class="text-right">@Model.Totales.TotalSaldoSoles.ToString("N2")</td>
+                    <td class="text-right">@Model.Totales.TotalSaldoDolares.ToString("N2")</td>
+                    <td colspan="3"></td>
+                    <td class="text-right">@Model.Totales.TotalSaldoR3Soles.ToString("N2")</td>
+                    <td class="text-right">@Model.Totales.TotalSaldoR3Dolares.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filtros-container">
+        <form method="get" class="row g-2">
+            <div class="col-auto">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="MostrarAntiguos" id="chkAntiguos">
+                    <label class="form-check-label" for="chkAntiguos">
+                        Muestra tiendas con registro antiguo
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="OcultarCancelados" id="chkCancelados">
+                    <label class="form-check-label" for="chkCancelados">
+                        No Mostrar Cancelados / Ordenado
+                    </label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">Aplicar Filtros</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+    
+    <!-- DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            $('#padronTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 25,
+                lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "Todos"]],
+                order: [[0, 'asc']], // Ordenar por Tienda
+                dom: 'Blfrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: '📊 Excel',
+                        className: 'btn btn-success btn-sm',
+                        exportOptions: {
+                            columns: ':visible'
+                        }
+                    },
+                    {
+                        extend: 'copy',
+                        text: '📋 Copiar',
+                        className: 'btn btn-secondary btn-sm'
+                    }
+                ],
+                columnDefs: [
+                    { targets: [3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], className: 'text-right' },
+                    { targets: [0, 1, 2], className: 'text-center' }
+                ],
+                footerCallback: function (row, data, start, end, display) {
+                    var api = this.api();
+                    
+                    // Función para sumar columnas numéricas
+                    var intVal = function (i) {
+                        return typeof i === 'string' ?
+                            parseFloat(i.replace(/[^0-9.-]/g, '')) || 0 :
+                            typeof i === 'number' ? i : 0;
+                    };
+                    
+                    // Calcular totales de las columnas visibles
+                    for (let col = 9; col <= 18; col++) {
+                        let total = api.column(col, { page: 'current' }).data().reduce(
+                            function (a, b) { return intVal(a) + intVal(b); }, 0
+                        );
+                        $(api.column(col).footer()).html(
+                            total.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        );
+                    }
+                }
+            });
+        });
+        
+        function exportarExcel() {
+            $('#padronTable').DataTable().button('.buttons-excel').trigger();
+        }
+    </script>
+}

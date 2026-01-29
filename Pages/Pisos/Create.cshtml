@@ -1,0 +1,87 @@
+@page
+@model Galeria.App.Pages.Pisos.CreateModel
+@{
+    ViewData["Title"] = "Crear Nuevo Piso";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-plus-circle"></i> Crear Nuevo Piso
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Piso.Nombre" class="form-label">Nombre del Piso *</label>
+                        <input asp-for="Piso.Nombre" class="form-control" placeholder="Ej: PLANTA BAJA, PRIMER PISO" />
+                        <span asp-validation-for="Piso.Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Piso.Numero" class="form-label">Número *</label>
+                        <input asp-for="Piso.Numero" class="form-control" type="number" placeholder="Ej: -3, -2, -1, 0, 1, 2" />
+                        <span asp-validation-for="Piso.Numero" class="text-danger"></span>
+                        <div class="form-text">Número del piso (negativos para sótanos)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Piso.Descripcion" class="form-label">Descripción</label>
+                        <textarea asp-for="Piso.Descripcion" class="form-control" rows="3" placeholder="Descripción opcional del piso"></textarea>
+                        <span asp-validation-for="Piso.Descripcion" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="Piso.EsSotano" class="form-check-input" type="checkbox" id="esSotanoCheck" />
+                        <label asp-for="Piso.EsSotano" class="form-check-label">Es Sótano</label>
+                    </div>
+
+                    <div class="mb-3" id="tipoSotanoGroup" style="display: none;">
+                        <label asp-for="Piso.TipoSotanoId" class="form-label">Tipo de Sótano</label>
+                        <select asp-for="Piso.TipoSotanoId" class="form-select">
+                            <option value="">-- Seleccione (opcional) --</option>
+                            <option value="1">Estacionamiento</option>
+                            <option value="2">Comercial</option>
+                        </select>
+                        <span asp-validation-for="Piso.TipoSotanoId" class="text-danger"></span>
+                        <div class="form-text">Solo aplica si es sótano</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="/Pisos/Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const esSotanoCheck = document.getElementById('esSotanoCheck');
+            const tipoSotanoGroup = document.getElementById('tipoSotanoGroup');
+            
+            function toggleTipoSotano() {
+                if (esSotanoCheck.checked) {
+                    tipoSotanoGroup.style.display = 'block';
+                } else {
+                    tipoSotanoGroup.style.display = 'none';
+                }
+            }
+            
+            esSotanoCheck.addEventListener('change', toggleTipoSotano);
+            toggleTipoSotano(); // Ejecutar al cargar
+        });
+    </script>
+}

@@ -1,0 +1,71 @@
+@page
+@model Galeria.App.Pages.Pisos.DetailsModel
+@{
+    ViewData["Title"] = "Detalles del Piso";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-eye"></i> Detalles del Piso
+                </h4>
+            </div>
+            <div class="card-body">
+                @if (Model.Piso != null)
+                {
+                    <dl class="row">
+                        <dt class="col-sm-3">ID:</dt>
+                        <dd class="col-sm-9">@Model.Piso.Id</dd>
+
+                        <dt class="col-sm-3">Nombre:</dt>
+                        <dd class="col-sm-9"><strong>@Model.Piso.Nombre</strong></dd>
+
+                        <dt class="col-sm-3">Número:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-secondary">@Model.Piso.Numero</span>
+                        </dd>
+
+                        <dt class="col-sm-3">Estado:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Piso.Estado)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Inactivo</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Fecha de Creación:</dt>
+                        <dd class="col-sm-9">@Model.Piso.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        @if (Model.Piso.FechaModificacion.HasValue)
+                        {
+                            <dt class="col-sm-3">Última Modificación:</dt>
+                            <dd class="col-sm-9">@Model.Piso.FechaModificacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                        }
+                    </dl>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="/Pisos/Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                        <a href="/Pisos/Edit?id=@Model.Piso.Id" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Piso no encontrado
+                    </div>
+                    <a href="/Pisos/Index" class="btn btn-primary">Volver al listado</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

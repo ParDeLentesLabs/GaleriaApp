@@ -1,0 +1,165 @@
+@page
+@model Galeria.App.Pages.Padrones.EditModel
+@{
+    ViewData["Title"] = "Editar Padrón";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-pencil me-2"></i>@ViewData["Title"]</h2>
+        <a asp-page="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <!-- Identificación -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-card-text me-2"></i>Identificación</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Padron.Puesto" class="form-label">Puesto <span class="text-danger">*</span></label>
+                        <input asp-for="Padron.Puesto" class="form-control" placeholder="Ej: A-101" />
+                        <span asp-validation-for="Padron.Puesto" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Padron.PisoId" class="form-label">Piso</label>
+                        <select asp-for="Padron.PisoId" class="form-select" asp-items="Model.Pisos">
+                            <option value="">-- Seleccione --</option>
+                        </select>
+                        <span asp-validation-for="Padron.PisoId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Padron.Situacion" class="form-label">Situación</label>
+                        <select asp-for="Padron.Situacion" class="form-select">
+                            <option value="">-- Seleccione --</option>
+                            <option value="OCUPADO">OCUPADO</option>
+                            <option value="DESOCUPADO">DESOCUPADO</option>
+                            <option value="REMODELANDO">REMODELANDO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Datos del Inquilino -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-person me-2"></i>Datos del Inquilino</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-8">
+                        <label asp-for="Padron.Nombre" class="form-label">Nombre/Razón Social <span class="text-danger">*</span></label>
+                        <input asp-for="Padron.Nombre" class="form-control" />
+                        <span asp-validation-for="Padron.Nombre" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Padron.NumeroCarnet" class="form-label">N° Carnet</label>
+                        <input asp-for="Padron.NumeroCarnet" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.DNI" class="form-label">DNI</label>
+                        <input asp-for="Padron.DNI" class="form-control" maxlength="8" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.RUC" class="form-label">RUC</label>
+                        <input asp-for="Padron.RUC" class="form-control" maxlength="11" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Padron.RepresentanteLegal" class="form-label">Representante Legal</label>
+                        <input asp-for="Padron.RepresentanteLegal" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Contacto -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-telephone me-2"></i>Contacto</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label asp-for="Padron.Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Padron.Direccion" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Padron.Telefono" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Celular" class="form-label">Celular</label>
+                        <input asp-for="Padron.Celular" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Fax" class="form-label">Fax</label>
+                        <input asp-for="Padron.Fax" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Email" class="form-label">Email</label>
+                        <input asp-for="Padron.Email" type="email" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Información del Contrato -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-file-text me-2"></i>Información del Contrato</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label asp-for="Padron.FechaInicio" class="form-label">Fecha Inicio</label>
+                        <input asp-for="Padron.FechaInicio" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.FechaFin" class="form-label">Fecha Final</label>
+                        <input asp-for="Padron.FechaFin" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Metraje" class="form-label">Metraje (m²)</label>
+                        <input asp-for="Padron.Metraje" type="number" step="0.01" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Padron.Moneda" class="form-label">Moneda</label>
+                        <select asp-for="Padron.Moneda" class="form-select">
+                            <option value="S/.">Soles (S/.)</option>
+                            <option value="US$">Dólares (US$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Montos -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-cash-coin me-2"></i>Montos</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Padron.MontoAlquiler" class="form-label">Monto Alquiler <span class="text-danger">*</span></label>
+                        <input asp-for="Padron.MontoAlquiler" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="Padron.MontoAlquiler" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Padron.PagoMensual" class="form-label">Pago Mensual</label>
+                        <input asp-for="Padron.PagoMensual" type="number" step="0.01" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Padron.Arbitrio" class="form-label">Arbitrio</label>
+                        <input asp-for="Padron.Arbitrio" type="number" step="0.01" class="form-control" />
+                    </div>
+                </div>
+
+                <!-- Observaciones -->
+                <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-journal-text me-2"></i>Observaciones</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label asp-for="Padron.Observaciones" class="form-label">Observaciones</label>
+                        <textarea asp-for="Padron.Observaciones" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="Padron.EmpresaId" />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Guardar
+                    </button>
+                    <a asp-page="Index" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

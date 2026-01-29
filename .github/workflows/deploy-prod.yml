@@ -1,0 +1,30 @@
+name: Deploy PROD
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: PROD
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build Docker image
+      run: docker build -t galeriaapp:prod-${{ github.sha }} .
+
+    - name: Deploy to VPS
+      uses: appleboy/ssh-action@v1
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        script: |
+          cd /apps/prod
+          docker stop galeriaapp || true
+          docker rm galeriaapp || true
+          docker run -d -p 5000:5000 \
+            --name galeriaapp \
+            galeriaapp:prod-${{ github.sha }}

@@ -10,10 +10,8 @@ jobs:
     environment: PROD
 
     steps:
-    - uses: actions/checkout@v4
-
-    - name: Build Docker image
-      run: docker build -t galeriaapp:prod-${{ github.sha }} .
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
     - name: Deploy to VPS
       uses: appleboy/ssh-action@v1
@@ -23,8 +21,19 @@ jobs:
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
           cd /apps/prod
+
+          echo "📥 Pull latest code"
+          git pull origin master
+
+          echo "🐳 Build Docker image"
+          docker build -t galeriaapp:prod-${{ github.sha }} .
+
+          echo "🛑 Stop old container"
           docker stop galeriaapp || true
           docker rm galeriaapp || true
-          docker run -d -p 5000:5000 \
+
+          echo "🚀 Run new container"
+          docker run -d \
+            -p 5000:5000 \
             --name galeriaapp \
             galeriaapp:prod-${{ github.sha }}

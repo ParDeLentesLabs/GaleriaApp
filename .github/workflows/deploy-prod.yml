@@ -20,7 +20,7 @@ jobs:
         username: ${{ secrets.SSH_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         script: |
-          cd /apps/prod
+          cd /apps/galeria/prod
 
           echo "📥 Pull latest code"
           git pull origin master
